@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社科論文圖庫</title>
+<meta name="claude:search" content="A searchable gallery of figures from open-access social science papers. Browse by chart type, discipline, method, journal, year and colour, open a figure to see its caption, source and palette, and copy the palette as R, Stata, Python or CSS. White masonry wall under a yellow band of chart-type pictograms. Also known as a figure inspiration gallery or chart reference library.">
+<meta name="description" content="政治、經濟、社會、心理、傳播與公共政策期刊的開放取用論文圖，依圖型、方法、學科與配色檢索，附 R、Stata、Python 色碼與複製資料連結。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f5b81c'/%3E%3Cpath d='M16 4v24' stroke='%23161412' stroke-width='2' stroke-dasharray='3 3'/%3E%3Cpath d='M6 10h12M13 16h13M9 22h9' stroke='%23161412' stroke-width='2.5'/%3E%3Ccircle cx='12' cy='10' r='3.4' fill='%23c8102e'/%3E%3Ccircle cx='20' cy='16' r='3.4' fill='%23c8102e'/%3E%3Ccircle cx='14' cy='22' r='3.4' fill='%23c8102e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=2">
+<script>try{const t=localStorage.getItem('ssfg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1 data-en="Social Science Figure Gallery">社科論文圖庫</h1>
+      <p id="lede"></p>
+    </div>
+    <nav aria-label="工具">
+      <button id="open-pal" data-en="Palettes and agents">精選配色與 Agent</button>
+      <button id="open-saved"><span data-en="Saved">收藏</span> <b id="saved-n">0</b></button>
+      <button id="lang" lang="en">English</button>
+      <button id="theme" data-en="Light / dark">深淺色</button>
+    </nav>
+  </div>
+  <div class="wrap scroll" id="types" role="group" aria-label="圖型"></div>
+</header>
+
+<div id="bar">
+  <div class="wrap">
+    <label class="search"><span class="sr" data-en="Search">搜尋</span>
+      <input id="q" type="search" autocomplete="off" placeholder="搜尋標題、圖說、作者、期刊或 DOI" data-en-ph="Search title, caption, author, journal or DOI"></label>
+    <select id="journal" aria-label="期刊"></select>
+    <select id="sort" aria-label="排序"></select>
+    <div class="seg" id="view" role="group" aria-label="版面"></div>
+    <button id="shuffle" data-en="Shuffle">隨機</button>
+    <button id="more" aria-expanded="true" aria-controls="filters" data-en="Filters">篩選</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="filters" aria-label="篩選條件"></section>
+  <div id="status"><p id="count" aria-live="polite"></p><div id="active"></div></div>
+  <div id="wall"></div>
+  <div id="sentinel"></div>
+  <div id="empty" hidden><p data-en="No figure matches these filters. Try removing one.">沒有符合條件的圖，試著拿掉一個條件。</p><button class="solid" id="reset2" data-en="Clear all filters">清除所有條件</button></div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <section>
+      <h2 data-en="What this is">這是什麼</h2>
+      <p data-en="A visual reference for social scientists. Before you draw a figure, see how published papers laid it out, which intervals they showed and what colours they used. It follows the idea of the CNS Paper Figure Gallery, rebuilt around the chart types and methods social scientists use.">給社會科學研究者的繪圖參考。畫圖之前，先看已發表的論文怎麼排版、怎麼標示不確定性、用什麼配色。構想來自 CNS Paper Figure Gallery，分類改以社會科學常用的圖型與研究方法重新設計。</p>
+      <p><a href="https://daydayup-xq.github.io/cns-paper-figure-gallery/" target="_blank" rel="noopener">CNS Paper Figure Gallery</a></p>
+    </section>
+    <section>
+      <h2 data-en="Sources and licence">來源與授權</h2>
+      <p data-en="Only papers marked CC BY are included, from Cambridge Core and the PMC Open Access dataset. Images are resized for the web; each links to the original. If you reuse one, credit the authors: every figure has a ready-made attribution line.">只收標示 CC BY 的論文，來自 Cambridge Core 與 PMC 開放取用資料集。圖片縮成網頁尺寸，並連回原圖。若要轉用，請標示原作者，每張圖都能直接複製出處文字。</p>
+      <p data-en="AJPS, JOP, AER and other titles that rarely publish under CC BY are missing or thin, and open mega-journals such as PLOS ONE are over-represented. Do not treat this as a representative sample of any field.">AJPS、JOP、AER 等較少以 CC BY 出版的期刊收錄很少或沒有，PLOS ONE 這類大量刊登的開放期刊則占比偏高，因此不能當成各學科的代表性樣本。</p>
+    </section>
+    <section>
+      <h2 data-en="How it was labelled">標註方式</h2>
+      <p id="how"></p>
+      <p><a href="llms.txt">llms.txt</a> · <a href="api/manifest.json">manifest.json</a> · <span id="upd"></span></p>
+    </section>
+  </div>
+</footer>
+
+<dialog id="lb" aria-labelledby="lb-t"></dialog>
+<dialog id="pal" aria-labelledby="pal-t"></dialog>
+<dialog id="sav" aria-labelledby="sav-t"></dialog>
+<div id="toast" role="status"></div>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/text.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

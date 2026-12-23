@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+models/
+cache/
+.claude/
+data/*.log
+data/*.npz
+data/*.jsonl
+data/negatives.json
+data/datacite.json
+data/batch-*.json
+data/check-*.json
+online/
+# 只收網站用到的圖：清單在 data/site-images.txt，用 git add -f 加入
+img/

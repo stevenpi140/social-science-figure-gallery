@@ -1,0 +1,19 @@
+# 社科論文圖庫 / Social Science Figure Gallery
+
+> 20110 figures from 11013 open-access (CC BY) social science papers in 220 journals, 2015–2026. Updated 2026-12-24. Static JSON, no auth.
+
+## How to use
+1. Read https://stevenpi140.github.io/social-science-figure-gallery/api/manifest.json for counts and the file list of each chart type.
+2. Fetch https://stevenpi140.github.io/social-science-figure-gallery/api/{type}-1.json first: up to 400 figures, most cited papers first. Continue with -2, -3 … only if you need more.
+3. Filter by discipline / methods / colorblind_ok / caption text, then cite the DOI. All images need CC BY attribution.
+
+## Types
+concept: framework (theory, DAG), design (study design, flow, stimuli), formal (formal model, simulation)
+results: trend (3938), coef (2445), compare (2387), margins (1459), map (1370), scatter (1030), dist (864), share (613), network (437), multi (222), matrix (149)
+
+## Enums
+discipline: polisci, econ, soc, psych, comm, policy
+methods: experiment, causal, survey, text, network, formal, meta, history
+
+## Caveats
+An AI model labelled 2,390 figures one by one; a classifier assigned the other 17,720 from the image and caption. In a separate check of 336 automatic labels, about 93% were right. Methods come from keywords in titles and abstracts, disciplines from a text classifier. Replication links are taken from passages about data or code availability; a few may point to other datasets the authors used. Colour-blind and greyscale flags are automatic estimates from up to five main colours; treat them as a first check. type_checked is true for figures labelled by looking at the image.
