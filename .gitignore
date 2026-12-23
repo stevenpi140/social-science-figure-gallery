@@ -8,6 +8,7 @@ data/*.npz
 data/*.jsonl
 data/negatives.json
 data/datacite.json
+data/survey.json
 data/batch-*.json
 data/check-*.json
 online/
