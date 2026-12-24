@@ -1,6 +1,6 @@
 # 社科論文圖庫 / Social Science Figure Gallery
 
-> 20110 figures from 11013 open-access (CC BY) social science papers in 220 journals, 2015–2026. Updated 2026-12-24. Static JSON, no auth.
+> 27373 figures from 12352 open-access (CC BY) social science papers in 221 journals, 2015–2026. Updated 2026-12-25. Static JSON, no auth.
 
 ## How to use
 1. Read https://stevenpi140.github.io/social-science-figure-gallery/api/manifest.json for counts and the file list of each chart type.
@@ -9,11 +9,11 @@
 
 ## Types
 concept: framework (theory, DAG), design (study design, flow, stimuli), formal (formal model, simulation)
-results: trend (3938), coef (2445), compare (2387), margins (1459), map (1370), scatter (1030), dist (864), share (613), network (437), multi (222), matrix (149)
+results: trend (4864), compare (3584), coef (2802), margins (2212), map (1481), scatter (1469), dist (1460), share (934), multi (750), network (544), matrix (368)
 
 ## Enums
 discipline: polisci, econ, soc, psych, comm, policy
 methods: experiment, causal, survey, text, network, formal, meta, history
 
 ## Caveats
-An AI model labelled 2,390 figures one by one; a classifier assigned the other 17,720 from the image and caption. In a separate check of 336 automatic labels, about 93% were right. Methods come from keywords in titles and abstracts, disciplines from a text classifier. Replication links are taken from passages about data or code availability; a few may point to other datasets the authors used. Colour-blind and greyscale flags are automatic estimates from up to five main colours; treat them as a first check. type_checked is true for figures labelled by looking at the image.
+An AI model labelled 9,654 figures one by one; a classifier assigned the other 17,719 from the image and caption. In a separate check of 336 automatic labels, about 93% were right. Among figures the classifier was unsure about, a second look at 120 random ones gave the same type 86% of the time; most differences were borderline cases. Methods come from keywords in titles and abstracts, disciplines from a text classifier. Replication links are taken from passages about data or code availability; a few may point to other datasets the authors used. Colour-blind and greyscale flags are automatic estimates from up to five main colours; treat them as a first check. type_checked is true for figures labelled by looking at the image.

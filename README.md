@@ -8,7 +8,7 @@
 
 **網站：<https://stevenpi140.github.io/social-science-figure-gallery/>**
 
-目前收錄 220 種期刊、11,013 篇論文、20,110 張圖。
+目前收錄 221 種期刊、12,352 篇論文、27,373 張圖。
 
 ## 使用
 
@@ -54,7 +54,7 @@
 - 只收 CC BY 或 CC0 的文章。Cambridge 以文章頁標示為準，PMC 以資料集的授權欄位為準。
 - 每篇最多 3 張圖（PLOS ONE 等大量刊登的期刊 2 張），第一版逐張標註的論文最多 4 張。
 - 圖說提到「經許可轉載」、照片等字樣者排除；照片、純文字表格與螢幕截圖由標註或分類器排除。
-- `data/labels.json` 是逐張看圖的標註，`data/pred.json` 是分類器的判定與信心；信心過低的圖不收。
+- `data/labels.json` 是逐張看圖的標註，`data/pred.json` 是分類器的判定與信心；信心低於 0.6 的圖由 `sheet_low.py`、`addlow.py` 逐張看過再標（`data/low-labels.json`，已併入 `labels.json`）。
 - 研究方法由標題與摘要的關鍵字判定。
 - 複製資料連結只收論文中提到資料或程式可取得的段落；DOI 再與資料集標題、作者比對，`data/repl_drop.json` 列出已排除者。OSF、GitHub 的一般網址沒有比對標題。
 - 色盲與灰階可分度，是用最多五個主色計算的估計值。
