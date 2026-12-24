@@ -9,7 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f5b81c'/%3E%3Cpath d='M16 4v24' stroke='%23161412' stroke-width='2' stroke-dasharray='3 3'/%3E%3Cpath d='M6 10h12M13 16h13M9 22h9' stroke='%23161412' stroke-width='2.5'/%3E%3Ccircle cx='12' cy='10' r='3.4' fill='%23c8102e'/%3E%3Ccircle cx='20' cy='16' r='3.4' fill='%23c8102e'/%3E%3Ccircle cx='14' cy='22' r='3.4' fill='%23c8102e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/lab/lab.css?v=3">
 <script>try{const t=localStorage.getItem('ssfg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -20,11 +21,22 @@
       <p id="lede"></p>
     </div>
     <nav aria-label="工具">
-      <button id="open-pal" data-en="Palettes and agents">精選配色與 Agent</button>
-      <button id="open-saved"><span data-en="Saved">收藏</span> <b id="saved-n">0</b></button>
+      <button data-room="guide" data-en="Chart guide">圖鑑</button>
+      <button data-room="sea" data-en="Map of all figures">圖海</button>
+      <button data-room="tools" data-en="All tools">所有工具</button>
+      <button data-room="board"><span data-en="My board">圖板</span> <b id="saved-n">0</b></button>
       <button id="lang" lang="en">English</button>
       <button id="theme" data-en="Light / dark">深淺色</button>
     </nav>
+  </div>
+  <div class="wrap" id="start">
+    <b data-en="I have">我手上有</b>
+    <button data-room="studio" data-en="results or data">估計結果或資料</button>
+    <button data-room="brief" data-en="an abstract">論文摘要</button>
+    <button data-room="check" data-en="a draft or a sketch">一張草圖</button>
+    <button data-room="journal" data-en="a target journal">想投的期刊</button>
+    <button data-room="taste" data-en="only a feeling">說不出的感覺</button>
+    <button data-room="choose" data-en="no idea yet">還沒有想法</button>
   </div>
   <div class="wrap scroll" id="types" role="group" aria-label="圖型"></div>
 </header>
@@ -32,7 +44,7 @@
 <div id="bar">
   <div class="wrap">
     <label class="search"><span class="sr" data-en="Search">搜尋</span>
-      <input id="q" type="search" autocomplete="off" placeholder="搜尋標題、圖說、作者、期刊或 DOI" data-en-ph="Search title, caption, author, journal or DOI"></label>
+      <input id="q" type="search" autocomplete="off" placeholder="搜尋標題、圖說、作者或期刊，中文也可以" data-en-ph="Search titles, captions, authors, journals"></label>
     <select id="journal" aria-label="期刊"></select>
     <select id="sort" aria-label="排序"></select>
     <div class="seg" id="view" role="group" aria-label="版面"></div>
@@ -41,9 +53,10 @@
   </div>
 </div>
 
+<section id="room" class="wrap" hidden></section>
 <main class="wrap">
   <section id="filters" aria-label="篩選條件"></section>
-  <div id="status"><p id="count" aria-live="polite"></p><div id="active"></div></div>
+  <div id="status"><p id="count" aria-live="polite"></p><div id="active"></div><div id="hint"></div></div>
   <div id="wall"></div>
   <div id="sentinel"></div>
   <div id="empty" hidden><p data-en="No figure matches these filters. Try removing one.">沒有符合條件的圖，試著拿掉一個條件。</p><button class="solid" id="reset2" data-en="Clear all filters">清除所有條件</button></div>
@@ -70,11 +83,20 @@
 </footer>
 
 <dialog id="lb" aria-labelledby="lb-t"></dialog>
-<dialog id="pal" aria-labelledby="pal-t"></dialog>
-<dialog id="sav" aria-labelledby="sav-t"></dialog>
+<dialog id="pop"></dialog>
+<div id="tray" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="cvd-deutan"><feColorMatrix values=".367322 .860646 -.227968 0 0 .280085 .672501 .047413 0 0 -.011820 .042940 .968881 0 0 0 0 0 1 0"/></filter>
+<filter id="cvd-protan"><feColorMatrix values=".152286 1.052583 -.204868 0 0 .114503 .786281 .099216 0 0 -.003882 -.048116 1.051998 0 0 0 0 0 1 0"/></filter>
+<filter id="cvd-tritan"><feColorMatrix values="1.255528 -.076749 -.178779 0 0 -.078411 .930809 .147602 0 0 .004733 .691367 .303900 0 0 0 0 0 1 0"/></filter>
+<filter id="photocopy"><feColorMatrix type="saturate" values="0"/><feGaussianBlur stdDeviation=".45"/><feComponentTransfer><feFuncR type="linear" slope="2.1" intercept="-.62"/><feFuncG type="linear" slope="2.1" intercept="-.62"/><feFuncB type="linear" slope="2.1" intercept="-.62"/></feComponentTransfer></filter>
+</defs></svg>
 <div id="toast" role="status"></div>
-<script src="assets/data.js?v=2"></script>
-<script src="assets/text.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/x/meta.js?v=3"></script>
+<script src="assets/text.js?v=3"></script>
+<script src="assets/lab/words.js?v=3"></script>
+<script src="assets/lab/search.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>

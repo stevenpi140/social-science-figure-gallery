@@ -1,0 +1,33 @@
+{
+ "figure": {
+  "n": 1500,
+  "same_type_top12": 0.581,
+  "type_top1": 0.569,
+  "type_top3": 0.835,
+  "self_top1": 1.0
+ },
+ "sketch": {
+  "n": 1500,
+  "same_type_top12": 0.522,
+  "type_top1": 0.509,
+  "type_top3": 0.785,
+  "self_top1": 0.644
+ },
+ "screenshot": {
+  "n": 500,
+  "same_type_top12": 0.528,
+  "type_top1": 0.506,
+  "type_top3": 0.826,
+  "self_top1": 0.97
+ },
+ "drawn": {
+  "n": 2400,
+  "same_type_top12": 0.934,
+  "type_top1": 0.93,
+  "type_top3": 0.994
+ },
+ "score": {
+  "own_p5": 0.846,
+  "other_p95": 0.953
+ }
+}

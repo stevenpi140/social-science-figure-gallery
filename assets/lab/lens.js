@@ -1,0 +1,58 @@
+// 以圖找圖：在瀏覽器裡算特徵與小型網路。特徵算法與 scripts/lens.py 一致；字級與取色分別對應 scripts/measure.py、images.py
+{
+const S = 160, K = G.kit;
+// 面積平均縮放（同 OpenCV INTER_AREA）
+function area(src, w, h, nw, nh) {
+  const ax = (n, m) => { const k = n / m, o = []; for (let i = 0; i < m; i++) { const a = i * k, b = Math.min(n, a + k), l = []; for (let j = Math.floor(a); j < b - 1e-9; j++) l.push([j, (Math.min(b, j + 1) - Math.max(a, j)) / (b - a)]); o.push(l); } return o; }, X = ax(w, nw), Y = ax(h, nh), t = new Float32Array(nw * h * 3), o = new Float32Array(nw * nh * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < nw; x++) for (const [j, q] of X[x]) for (let c = 0; c < 3; c++) t[(y * nw + x) * 3 + c] += src[(y * w + j) * 4 + c] * q;
+  for (let y = 0; y < nh; y++) for (const [j, q] of Y[y]) for (let x = 0; x < nw * 3; x++) o[y * nw * 3 + x] += t[j * nw * 3 + x] * q; return o;
+}
+function letter(d) { const k = S / Math.max(d.width, d.height), nw = Math.max(1, Math.round(d.width * k)), nh = Math.max(1, Math.round(d.height * k)), r = area(d.data, d.width, d.height, nw, nh), o = new Float32Array(S * S * 3).fill(255), x0 = S - nw >> 1, y0 = S - nh >> 1; for (let y = 0; y < nh; y++) o.set(r.subarray(y * nw * 3, (y + 1) * nw * 3), ((y + y0) * S + x0) * 3); return [o, d.width / d.height]; }
+function feat(d) {
+  const [im, ar] = letter(d), N = S * S, g = new Float32Array(N), ink = new Float32Array(N), sat = new Float32Array(N), out = []; for (let i = 0; i < N; i++) { const r = im[i * 3], q = im[i * 3 + 1], b = im[i * 3 + 2]; g[i] = (r * .299 + q * .587 + b * .114) / 255; ink[i] = Math.max(1 - g[i], 0); sat[i] = (Math.max(r, q, b) - Math.min(r, q, b)) / 255; }
+  const push = a => { for (const v of a) out.push(v); }, m = new Float32Array(N), b0 = new Uint8Array(N), w = new Float32Array(N); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, gx = x > 0 && x < S - 1 ? g[i + 1] - g[i - 1] : 0, gy = y > 0 && y < S - 1 ? g[i + S] - g[i - S] : 0; m[i] = Math.hypot(gx, gy); let a = Math.atan2(gy, gx) % Math.PI; if (a < 0) a += Math.PI; a = a / Math.PI * 8; const f = Math.floor(a); b0[i] = f % 8; w[i] = a - f; }
+  for (const C of [16, 5]) { const H = new Float32Array(C * C * 8), at = v => Math.min(Math.floor(v * C / S), C - 1); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, k = (at(y) * C + at(x)) * 8; H[k + b0[i]] += m[i] * (1 - w[i]); H[k + (b0[i] + 1) % 8] += m[i] * w[i]; } push(H.map(v => Math.sqrt(v / (S / C) ** 2 * 4))); }
+  const pool = (A, c) => { const n = S / c, o = new Float32Array(n * n); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) o[Math.floor(y / c) * n + Math.floor(x / c)] += A[y * S + x]; return o.map(v => Math.sqrt(v / (c * c))); }; push(pool(ink, 8)); push(pool(sat, 20));
+  const hh = new Float32Array(12); for (let i = 0; i < N; i++) { if (!sat[i]) continue; const r = im[i * 3], q = im[i * 3 + 1], b = im[i * 3 + 2], mx = Math.max(r, q, b), dd = Math.max(sat[i] * 255, 1e-6); let h = mx === r ? ((q - b) / dd % 6 + 6) % 6 : mx === q ? (b - r) / dd + 2 : (r - q) / dd + 4; hh[Math.floor(h * 2) % 12] += sat[i]; } push(hh.map(v => Math.sqrt(v / N * 8)));
+  const col = new Float32Array(S), row = new Float32Array(S); let si = 0, ss = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = ink[y * S + x]; col[x] += v / S; row[y] += v / S; si += v; ss += sat[y * S + x]; } const by4 = (A, f) => Array.from({ length: 40 }, (_, i) => f(A[i * 4], A[i * 4 + 1], A[i * 4 + 2], A[i * 4 + 3])), avg = (a, b, c, d) => (a + b + c + d) / 4; push(by4(col, avg).map(Math.sqrt)); push(by4(row, avg).map(Math.sqrt));
+  const runs = get => { const best = new Float32Array(S), n = new Float32Array(S); for (let i = 0; i < S; i++) { let cur = 0, prev = 0; for (let j = 0; j < S; j++) { const c = get(i, j) > .25; cur = c ? cur + 1 : 0; if (cur > best[i]) best[i] = cur; if (c && !prev) n[i]++; prev = c; } } push(by4(best.map(v => v / S), Math.max)); push(by4(n.map(v => v / 20), avg)); }; runs((i, j) => ink[i * S + j]); runs((i, j) => ink[j * S + i]);
+  push([Math.log(ar), si / N * 4, ss / N * 4]); return Float32Array.from(out);
+}
+let M = null, V, H, nv;
+async function load() {
+  if (M) return; const [j, b, v, h] = await Promise.all([K.json('lens.json'), K.bin('lens.bin'), K.vec(), K.bin('look.bin')]); M = { ...j, W: b.subarray(0, j.n * j.h), U: b.subarray(j.n * j.h, j.n * j.h + j.h * j.o), C: b.subarray(j.n * j.h + j.h * j.o) }; V = v; H = h; const nrm = (A, d) => { const o = new Float32Array(A.length / d); for (let i = 0; i < o.length; i++) { let s = 0; for (let k = 0; k < d; k++) s += A[i * d + k] ** 2; o[i] = 1 / (Math.sqrt(s) || 1); } return o; }; nv = [nrm(V, 64), nrm(H, 48)];
+}
+function net(x) {
+  const { n, h, o, k, mu, sd, ws, b, us, c, cs, m0, W, U, C } = M, z = Float32Array.from(x, (v, i) => Math.max(-4, Math.min(4, (v - mu[i]) / sd[i]))), a = new Float32Array(h), y = new Float32Array(o), l = new Float32Array(k); for (let i = 0; i < n; i++) { const v = z[i]; if (v) for (let j = 0; j < h; j++) a[j] += v * W[i * h + j]; const q = v - m0[i]; for (let j = 0; j < k; j++) l[j] += q * C[i * k + j]; }
+  for (let j = 0; j < h; j++) a[j] = Math.max(0, a[j] * ws[j] + b[j]); for (let j = 0; j < h; j++) if (a[j]) for (let i = 0; i < o; i++) y[i] += a[j] * U[j * o + i]; for (let i = 0; i < o; i++) y[i] = y[i] * us[i] + c[i]; for (let j = 0; j < k; j++) l[j] *= cs[j];
+  const t = y.subarray(64), mx = Math.max(...t), e = Float32Array.from(t, v => Math.exp(v - mx)), s = e.reduce((p, q) => p + q, 0); return { v: K.unit(y.subarray(0, 64)), type: e.map(v => v / s), look: K.unit(l) };
+}
+const TY = Object.keys(G.TX.types);
+const lens = G.lens = { feat, net, load,
+  async find(d, { sketch = false, n = 60, type = null } = {}) {
+    await load(); const q = net(feat(d)), lt = q.type.map(p => (sketch ? .3 : .12) * Math.log(p + 1e-3)), wl = sketch ? .35 : 1, N = G.figs.length, sc = new Float32Array(N), own = new Float32Array(N), ti = TY.indexOf(type); for (let i = 0; i < N; i++) { own[i] = K.dot(H, i, q.look, 48) * nv[1][i]; const t = G.figs[i].ty; sc[i] = K.dot(V, i, q.v, 64) * nv[0][i] + wl * own[i] + (type ? (t === type ? 1 : -.5) : lt[TY.indexOf(t)]); }
+    const top = K.top(G.figs, n * 3, f => sc[f.i]), best = K.top(G.figs, 2, f => own[f.i]); return { figs: K.spread(top, n), types: TY.map((t, i) => [t, q.type[i]]).sort((a, b) => b[1] - a[1]), same: { f: best[0], s: own[best[0].i], gap: own[best[0].i] - own[best[1].i] }, q };
+  },
+  // 主色（同 images.py 的 palette）
+  palette(d, k = 5) {
+    const A = d.data, w = d.width, h = d.height, dif = (i, j) => Math.max(Math.abs(A[i] - A[j]), Math.abs(A[i + 1] - A[j + 1]), Math.abs(A[i + 2] - A[j + 2])) < 22, px = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (x && dif(i, i - 4) || x < w - 1 && dif(i, i + 4)) px.push(i); }
+    const sat = i => Math.max(A[i], A[i + 1], A[i + 2]) - Math.min(A[i], A[i + 1], A[i + 2]), mn = i => Math.min(A[i], A[i + 1], A[i + 2]), mx = i => Math.max(A[i], A[i + 1], A[i + 2]), col = px.filter(i => sat(i) > 30 && mn(i) < 240), mono = col.length < Math.max(60, .0025 * px.length), src = mono ? px.filter(i => mn(i) < 243 && mx(i) > 38) : col; if (!src.length) return { pal: ['#333333'], mono: true };
+    const B = new Map(); for (const i of src) { const key = (A[i] >> 4 << 8) | (A[i + 1] >> 4 << 4) | A[i + 2] >> 4; let b = B.get(key); if (!b) B.set(key, b = [0, 0, 0, 0]); b[0]++; b[1] += A[i]; b[2] += A[i + 1]; b[3] += A[i + 2]; }
+    const L = [...B.values()].map(b => ({ n: b[0], c: [b[1] / b[0], b[2] / b[0], b[3] / b[0]] })); L.forEach(q => q.s = q.n * (mono ? 1 : (Math.max(...q.c) - Math.min(...q.c)) / 255)); L.sort((a, b) => b.s - a.s); const out = [], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), tint = (c, o) => [255, 0].some(e => { const v = o.map(q => e - q), u = c.map(q => e - q), vv = v.reduce((s, q) => s + q * q, 0) || 1e-9, t = v.reduce((s, q, i) => s + q * u[i], 0) / vv; return t > .05 && t < 1 && Math.hypot(...u.map((q, i) => q - t * v[i])) < 22; });
+    for (const need of [60, 42, 28]) { for (const q of L.slice(0, 300)) { if (out.length >= k) break; if (q.n < Math.max(4, .003 * src.length) || out.some(o => dist(q.c, o.c) <= need) || !mono && out.some(o => tint(q.c, o.c) && q.n < 2.5 * o.n)) continue; out.push(q); } if (out.length >= 3) break; }
+    return { pal: out.map(q => '#' + q.c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')), mono };
+  },
+  // 圖中文字的字高占圖寬比例（同 measure.py）；找不到文字回傳 0
+  type(d) {
+    const w = d.width, h = d.height, g = new Uint8Array(w * h); for (let i = 0; i < g.length; i++) g[i] = d.data[i * 4] * .299 + d.data[i * 4 + 1] * .587 + d.data[i * 4 + 2] * .114 + .5; const all = [];
+    for (const inv of [0, 1]) { const a = inv ? g.map(v => 255 - v) : g, bg = median(a, w, h, 15), m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = bg[i] - a[i] > 45 ? 1 : 0; const C = comps(m, w, h).filter(c => c.h >= 5 && c.h <= 42 && c.w <= 46 && c.w <= 3.2 * c.h && c.s >= .16 * c.w * c.h && c.s >= 6).sort((p, q) => p.x - q.x); if (C.length < 4) continue; let cnt = 0;
+      for (const c0 of C) { if (c0.u) continue; const c = [c0]; c0.u = 1; let last = c0, Hm = c0.h; const b0 = c0.y + c0.h; for (;;) { let nx = null; for (const q of C) { if (q.x > last.x + last.w + .9 * Hm + 2) break; if (q.u || q.x <= last.x || Math.abs(q.y + q.h - b0) > Math.max(2, .32 * Hm) || q.h > 1.7 * Hm || q.h < .35 * Hm) continue; nx = q; break; } if (!nx) break; nx.u = 1; c.push(nx); last = nx; Hm = Math.max(Hm, nx.h); } if (c.length >= 3) { const q = c.map(x => x.h).sort((a, b) => a - b); all.push([q[Math.floor(q.length * .8)], c.length]); cnt++; } }
+      if (cnt >= 3 && !inv) break; }
+    const hs = all.flatMap(([v, n]) => Array(Math.min(n, 12)).fill(v)).sort((a, b) => a - b); if (!hs.length) return 0; const p = (hs.length - 1) * .35, i = Math.floor(p); return (hs[i] + ((hs[i + 1] ?? hs[i]) - hs[i]) * (p - i)) / w;
+  },
+  data(im, max) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.min(1, max / Math.max(iw, 1)), [c, x] = K.canvas(iw * k, ih * k); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return x.getImageData(0, 0, c.width, c.height); },
+};
+// 滑動直方圖中位數濾波
+function median(a, w, h, r) { const o = new Uint8Array(w * h), H = new Uint16Array(256), cl = (v, n) => v < 0 ? 0 : v >= n ? n - 1 : v, half = (2 * r + 1) ** 2 >> 1; for (let y = 0; y < h; y++) { H.fill(0); let med = 0, below = 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) H[a[cl(y + j, h) * w + cl(i, w)]]++; while (below + H[med] <= half) below += H[med++]; o[y * w] = med; for (let x = 1; x < w; x++) { const x0 = cl(x - r - 1, w), x1 = cl(x + r, w); for (let j = -r; j <= r; j++) { const q = cl(y + j, h) * w, u = a[q + x0], v = a[q + x1]; H[u]--; if (u < med) below--; H[v]++; if (v < med) below++; } while (below > half) below -= H[--med]; while (below + H[med] <= half) below += H[med++]; o[y * w + x] = med; } } return o; }
+function comps(m, w, h) { const seen = new Uint8Array(w * h), st = new Int32Array(w * h), out = []; for (let i = 0; i < m.length; i++) { if (!m[i] || seen[i]) continue; let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, s = 0; st[n++] = i; seen[i] = 1; while (n) { const p = st[--n], x = p % w, y = (p - x) / w; s++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const X = x + k, Y = y + j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = Y * w + X; if (m[q] && !seen[q]) { seen[q] = 1; st[n++] = q; } } } out.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, s }); } return out; }
+}

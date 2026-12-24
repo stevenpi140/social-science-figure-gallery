@@ -1,0 +1,142 @@
+{
+ "dist-histogram": {
+  "t": 0.25,
+  "precision": 0.93,
+  "recall": 0.95,
+  "cv_n": 41,
+  "found": 590
+ },
+ "dist-density": {
+  "t": 0.3,
+  "precision": 0.85,
+  "recall": 0.92,
+  "cv_n": 27,
+  "found": 310
+ },
+ "dist-boxplot": {
+  "t": 0.45,
+  "precision": 0.92,
+  "recall": 0.52,
+  "cv_n": 12,
+  "found": 188
+ },
+ "dist-ecdf": {
+  "t": 0.25,
+  "precision": 1.0,
+  "recall": 0.62,
+  "cv_n": 5,
+  "found": 74
+ },
+ "share-pie": {
+  "t": 0.25,
+  "precision": 1.0,
+  "recall": 0.93,
+  "cv_n": 13,
+  "found": 149
+ },
+ "share-areastack": {
+  "t": 0.25,
+  "precision": 0.87,
+  "recall": 0.81,
+  "cv_n": 15,
+  "found": 93
+ },
+ "share-colstack": {
+  "t": 0.45,
+  "precision": 0.91,
+  "recall": 0.57,
+  "cv_n": 22,
+  "found": 220
+ },
+ "share-sankey": {
+  "t": 0.25,
+  "precision": 1.0,
+  "recall": 0.67,
+  "cv_n": 4,
+  "found": 34
+ },
+ "map-choropleth": {
+  "t": 0.6,
+  "precision": 0.88,
+  "recall": 0.76,
+  "cv_n": 48,
+  "found": 551
+ },
+ "map-studyarea": {
+  "t": 0.3,
+  "precision": 0.85,
+  "recall": 0.91,
+  "cv_n": 34,
+  "found": 484
+ },
+ "design-workflow": {
+  "t": 0.65,
+  "precision": 1.0,
+  "recall": 0.42,
+  "cv_n": 17,
+  "found": 365
+ },
+ "design-timeline": {
+  "t": 0.3,
+  "precision": 0.88,
+  "recall": 0.5,
+  "cv_n": 8,
+  "found": 164
+ },
+ "design-stimuli": {
+  "t": 0.25,
+  "precision": 0.86,
+  "recall": 0.9,
+  "cv_n": 22,
+  "found": 456
+ },
+ "framework-pathdiagram": {
+  "t": 0.4,
+  "precision": 0.86,
+  "recall": 0.88,
+  "cv_n": 91,
+  "found": 2125
+ },
+ "framework-hierarchy": {
+  "t": 0.35,
+  "precision": 1.0,
+  "recall": 0.42,
+  "cv_n": 8,
+  "found": 163
+ },
+ "framework-venn": {
+  "t": 0.25,
+  "precision": 0.86,
+  "recall": 0.75,
+  "cv_n": 7,
+  "found": 82
+ },
+ "matrix-heatmap": {
+  "t": 0.5,
+  "precision": 0.89,
+  "recall": 0.64,
+  "cv_n": 18,
+  "found": 169
+ },
+ "margins-interlines": {
+  "t": 0.5,
+  "precision": 1.0,
+  "recall": 0.23,
+  "cv_n": 8,
+  "found": 175
+ },
+ "scatter-labelscatter": {
+  "t": 0.35,
+  "precision": 0.88,
+  "recall": 0.61,
+  "cv_n": 16,
+  "found": 226
+ },
+ "coef-vertcoef": {
+  "t": 0.4,
+  "precision": 0.9,
+  "recall": 0.51,
+  "cv_n": 21,
+  "found": 427
+ }
+}
