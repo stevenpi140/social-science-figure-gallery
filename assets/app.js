@@ -155,7 +155,7 @@ async function enter(name, a = '') {
   try { await use(...ROOM[name]); } catch { el.innerHTML = `<p class="wait">${L('載入失敗，請重新整理再試一次。', 'Could not load. Please refresh and try again.')}</p>`; return; }
   if (now !== name) return; const r = G.rooms[name]; r.off?.(); el.className = 'wrap r-' + name; const q = decodeURIComponent(a), of = x => N(typeof x === 'function' ? x(q) : x), up = r.up?.(q), lede = r.lede && (typeof r.lede === 'function' ? r.lede(q) && N(r.lede(q)) : N(r.lede));
   el.innerHTML = `<div class="rh"><a href="${up ? up[0] : '#'}" class="back">← ${up ? up[1] : L('回圖庫', 'Back to gallery')}</a><h2>${of(r.title)}</h2>${lede ? `<p>${lede}</p>` : ''}</div><div id="rb"></div>`;
-  document.title = of(r.title) + L('｜社科論文圖庫', ' | Social Science Figure Gallery'); scrollTo(0, 0); await r.render($('#rb'), q);
+  document.title = of(r.title) + L('｜社科論文圖庫', ' | Social Science Figure Gallery'); scrollTo(0, 0); try { await r.render($('#rb'), q); } catch (e) { if (now === name && arg === a) throw e; }   // 載入途中就離開的頁面不算錯
 }
 const results = () => scrollTo(0, $('header').offsetHeight);
 const leave = stay => { if (!now) return; G.rooms[now]?.off?.(); now = null; arg = ''; delete document.body.dataset.room; $('#room').hidden = true; $('#room').innerHTML = ''; document.title = L('社科論文圖庫', 'Social Science Figure Gallery'); if (stale) { stale = false; statics(); draw(); } else tray(); if (!stay) scrollTo(0, wallY); };
