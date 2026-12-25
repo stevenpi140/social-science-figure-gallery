@@ -11,9 +11,17 @@
 concept: framework (theory, DAG), design (study design, flow, stimuli), formal (formal model, simulation)
 results: trend (4864), compare (3584), coef (2802), margins (2212), map (1481), scatter (1469), dist (1460), share (934), multi (750), network (544), matrix (368)
 
+## Techniques
+https://stevenpi140.github.io/social-science-figure-gallery/api/techniques.json lists 89 techniques (event study, conjoint, Likert, ...) with what each one answers, a caution, R / Stata / Python tools and up to 25 example figures. Start there when the user names a method or a kind of result.
+Each figure record also has: techniques, layout (horizontal, grouped, multi_panel, error_bars, confidence_band, direct_labels, raw_points, ...), topics, regions, caption_states_interval, caption_states_n and text_pt_at_8_5cm (estimated type size when printed one column wide).
+
+## Links you can give the user
+Filters go in the address: https://stevenpi140.github.io/social-science-figure-gallery/#tc=eventstudy&d=polisci&rg=europe shows event studies in European political science. Keys: ty (type), tc (technique), d (discipline), me (method), tp (topic), rg (region), y (year), q (search words). Topic and region keys are in manifest.json.
+Tools for the user's own work: https://stevenpi140.github.io/social-science-figure-gallery/#do-studio (paste estimates or a CSV and see it drawn many ways, with code), #do-check (check a draft figure), #do-brief (plan figures from an abstract), #do-guide (chart guide).
+
 ## Enums
 discipline: polisci, econ, soc, psych, comm, policy
 methods: experiment, causal, survey, text, network, formal, meta, history
 
 ## Caveats
-An AI model labelled 9,654 figures one by one; a classifier assigned the other 17,719 from the image and caption. In a separate check of 336 automatic labels, about 93% were right. Among figures the classifier was unsure about, a second look at 120 random ones gave the same type 86% of the time; most differences were borderline cases. Methods come from keywords in titles and abstracts, disciplines from a text classifier. Replication links are taken from passages about data or code availability; a few may point to other datasets the authors used. Colour-blind and greyscale flags are automatic estimates from up to five main colours; treat them as a first check. type_checked is true for figures labelled by looking at the image.
+An AI model labelled 9,654 figures one by one; a classifier assigned the other 17,719 from the image and caption. In a separate check of 336 automatic labels, about 93% were right. Among figures the classifier was unsure about, a second look at 120 random ones gave the same type 86% of the time; most differences were borderline cases. Methods come from keywords in titles and abstracts, disciplines from a text classifier. Replication links are taken from passages about data or code availability; a few may point to other datasets the authors used. Colour-blind and greyscale flags are automatic estimates from up to five main colours; treat them as a first check. type_checked is true for figures labelled by looking at the image. Techniques come from caption rules plus an image classifier (about 94% right in a check of 64), layout features from an image classifier (about 92% right in a check of 156), topics and regions from keywords.

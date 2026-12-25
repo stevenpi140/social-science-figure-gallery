@@ -13,7 +13,7 @@ function tidy(d, k, o) {
 }
 const csv = t => [t.C.join(','), ...t.r.map(x => t.C.map(c => cell(TXT.has(c) ? String(x[c] ?? '') : n6(x[c]))).join(','))].join('\n');
 function ctx(k, d, o) {
-  const t = tidy(d, k, o), g = t.gs.length > 1 && t.C.includes('group'), n = g ? t.gs.length : 1, terms = d.kind === 'est' ? uniq(t.r.map(x => x.term)) : [], ref = o.ref ?? (d.kind === 'est' ? d.ratio ? 1 : 0 : null), rows = uniq(t.r.map(x => x.row)), cats = uniq(t.r.map(x => x.col)), text = JSON.stringify(t.r) + (o.xl || '') + (o.yl || '');
+  const t = tidy(d, k, o), g = t.gs.length > 1 && t.C.includes('group'), n = g ? t.gs.length : 1, terms = d.kind === 'est' ? uniq(t.r.map(x => x.term)) : [], ref = o.ref ?? (d.kind === 'est' && !d.plain ? d.ratio ? 1 : 0 : null), rows = uniq(t.r.map(x => x.row)), cats = uniq(t.r.map(x => x.col)), text = JSON.stringify(t.r) + (o.xl || '') + (o.yl || '');
   return { k, d, o, t, g, n, terms, ref, rows, cats, gs: t.gs, big: t.r.length > BIG, log: !!(o.log ?? d.ratio) && d.kind === 'est', w: o.w || 8.5, h: Math.max(2.6, o.H || 6), pt: o.pt || 7.5, pal: o.pal, xl: o.xl ?? d.xl ?? '', yl: o.yl ?? d.yl ?? '', zh: cjk(text), hero: t.gs.includes(o.hero) ? o.hero : t.gs[0], file: o.file || 'figure', fill: cats.length ? k === 'likert' ? DIV(cats.length) : cats.length <= o.pal.length && !ordered(cats) ? o.pal.slice(0, cats.length) : ordinal(cats.length, o) : [], xs: uniq(t.r.map(x => x.x)).sort((a, b) => a - b), en: o.en, nb: Math.min(20, Math.max(5, Math.round(t.r.length / 8))), tilt: cats.some(q => P.tw(q, o.pt || 7.5) > (o.w || 8.5) * 28.35 * .68 / Math.max(1, cats.length) - 2), whole: t.r.every(x => Number.isInteger(x.x)), dec: Math.min(2, Math.max(0, ...t.r.map(x => (String(n6(x.v)).split('.')[1] || '').length))) };
 }
 const CUM = c => c.yl || (c.zh ? '累積比例' : 'Cumulative share');
@@ -158,7 +158,7 @@ p <- ggplot(d, aes(x, y)) +
   geom_text_repel(aes(label = label), size = ${c.pt} * .92 / .pt, segment.size = .2, max.overlaps = Inf, seed = 1)`,
   bins: c => `${CI}
 d$bin <- cut(d$x, unique(quantile(d$x, seq(0, 1, length.out = ${c.nb + 1}))), include.lowest = TRUE)  # ${say(c, `依 x 分成人數相等的 ${c.nb} 箱`, `${c.nb} equal-sized bins of x`)}
-m <- do.call(rbind, lapply(split(d, d$bin), function(z) data.frame(x = mean(z$x), ci(z$y))))
+m <- do.call(rbind, lapply(split(d, d$bin, drop = TRUE), function(z) data.frame(x = mean(z$x), ci(z$y))))
 p <- ggplot(d, aes(x, y)) +
   geom_smooth(method = "lm", formula = y ~ x, colour = "grey60", linewidth = .5) +
   geom_pointrange(data = m, aes(ymin = ymin, ymax = ymax), colour = cols[1], size = .25, linewidth = .4)

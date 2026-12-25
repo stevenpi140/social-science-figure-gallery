@@ -104,18 +104,19 @@ function draw() {
 }
 const reset = () => { Object.assign(S, fresh); board = near = null; $('#q').value = ''; draw(); };
 // 只看指定的一批圖；rank 為真時依給定順序排列
-const show = (ids, label, rank) => { Object.assign(S, fresh); near = null; $('#q').value = ''; board = new Set(ids); board.label = label; if (rank) board.rank = new Map(ids.map((id, i) => [id, i])); leave(); draw(); scrollTo(0, $('#bar').offsetTop); };
-const set = o => { Object.assign(S, fresh, o); board = near = null; $('#q').value = S.q; leave(); draw(); scrollTo(0, $('#bar').offsetTop); };
+const show = (ids, label, rank) => { Object.assign(S, fresh); near = null; $('#q').value = ''; board = new Set(ids); board.label = label; if (rank) board.rank = new Map(ids.map((id, i) => [id, i])); leave(1); draw(); results(); };
+const set = o => { Object.assign(S, fresh, o); board = near = null; $('#q').value = S.q; leave(1); draw(); results(); };
 
 function statics() {
   document.documentElement.lang = en ? 'en' : 'zh-Hant-TW';
   document.querySelectorAll('[data-en]').forEach(e => { e.dataset.zh ??= e.textContent; e.textContent = en ? e.dataset.en : e.dataset.zh; });
   document.querySelectorAll('[data-en-ph]').forEach(e => { e.dataset.zhPh ??= e.placeholder; e.placeholder = en ? e.dataset.enPh : e.dataset.zhPh; });
+  document.querySelectorAll('[data-en-al]').forEach(e => { e.dataset.zhAl ??= e.ariaLabel; e.ariaLabel = en ? e.dataset.enAl : e.dataset.zhAl; });
   $('#lang').textContent = en ? '中文' : 'English'; $('#lang').lang = en ? 'zh-Hant' : 'en';
   $('#lede').textContent = L(`畫圖之前，先看 APSR、BJPS、Nature Human Behaviour 等 ${Object.keys(journals).length} 種期刊怎麼畫。${papers.length.toLocaleString()} 篇開放取用論文、${figs.length.toLocaleString()} 張圖。`, `See how ${Object.keys(journals).length} journals, from the APSR and BJPS to Nature Human Behaviour, draw their figures. ${figs.length.toLocaleString()} figures from ${papers.length.toLocaleString()} open-access papers.`);
   $('#sort').innerHTML = Object.entries(SORT).filter(([k]) => k !== 'taste' || taste).map(([k, v]) => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${N(v)}</option>`).join('');
   $('#view').innerHTML = [['masonry', '瀑布', 'Masonry'], ['grid', '等高', 'Even'], ['compact', '圖牆', 'Wall']].map(v => `<button data-view="${v[0]}" aria-pressed="${S.view === v[0]}">${L(v[1], v[2])}</button>`).join('');
-  $('#how').textContent = window.DATA.how[en ? 1 : 0];
+  $('#how').textContent = window.DATA.how[en ? 1 : 0] + L('畫法標籤依圖說規則與影像分類器判定，隨機抽查 64 張約 94% 正確；版面特徵由影像分類器判定，抽查 156 張約 92% 正確；主題與地區依關鍵字判定。', ' Technique labels come from caption rules and an image classifier (about 94% right in a check of 64), layout features from an image classifier (about 92% right in a check of 156), topics and regions from keywords.');
   $('#upd').textContent = L('資料更新：', 'Updated ') + updated; $('#saved-n').textContent = saved.size; tray();
 }
 
@@ -156,7 +157,8 @@ async function enter(name, a = '') {
   el.innerHTML = `<div class="rh"><a href="${up ? up[0] : '#'}" class="back">← ${up ? up[1] : L('回圖庫', 'Back to gallery')}</a><h2>${of(r.title)}</h2>${lede ? `<p>${lede}</p>` : ''}</div><div id="rb"></div>`;
   document.title = of(r.title) + L('｜社科論文圖庫', ' | Social Science Figure Gallery'); scrollTo(0, 0); await r.render($('#rb'), q);
 }
-const leave = () => { if (!now) return; G.rooms[now]?.off?.(); now = null; arg = ''; delete document.body.dataset.room; $('#room').hidden = true; $('#room').innerHTML = ''; document.title = L('社科論文圖庫', 'Social Science Figure Gallery'); if (stale) { stale = false; statics(); draw(); } else tray(); requestAnimationFrame(() => scrollTo(0, wallY)); };
+const results = () => scrollTo(0, $('header').offsetHeight);
+const leave = stay => { if (!now) return; G.rooms[now]?.off?.(); now = null; arg = ''; delete document.body.dataset.room; $('#room').hidden = true; $('#room').innerHTML = ''; document.title = L('社科論文圖庫', 'Social Science Figure Gallery'); if (stale) { stale = false; statics(); draw(); } else tray(); if (!stay) scrollTo(0, wallY); };
 const go = (name, a = '') => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); const h = '#do-' + name + (a ? '/' + encodeURIComponent(a) : ''); location.hash === h ? enter(name, a) : location.hash = h; };
 let stale = false;
 
@@ -175,7 +177,7 @@ async function open(id, push = true) {
 <h3>Fig. ${esc(f.n)}</h3><p class="cap">${esc(f.cap)}</p>
 <h3>${L('這張圖怎麼畫的', 'How it is drawn')}</h3><p class="mut">${tag(f)}${f.seen ? '' : L('（圖型為自動分類）', ' (chart type assigned automatically)')}${p.me.length ? L('，', ', ') + p.me.map(m => N(TX.me[m])).join(L('、', ', ')) : ''}</p>
 <div class="how">${f.tc.map(t => `<a href="#do-guide/${t}">${N(TX.tech[t])}</a>`).join('')}${feats.map(x => `<button data-k="at" data-v="${x}" data-solo>${N(TX.at[x])}</button>`).join('')}</div><p class="mut" style="margin-top:8px">${facts(f)}</p>
-<div class="acts"><button class="solid" data-room="studio" data-arg="as-${f.id}">${L('用我的資料畫一張類似的', 'Draw one like this with my data')}</button><button data-act="prompt">${L('複製 AI 繪圖提示詞', 'Copy AI prompt')}</button></div>
+<div class="acts">${/^(coef|margins|trend|compare|dist|scatter|share|matrix)$/.test(f.ty) ? `<button class="solid" data-room="studio" data-arg="as-${f.id}">${L('用我的資料畫一張類似的', 'Draw one like this with my data')}</button>` : f.tc.length ? `<button class="solid" data-room="guide" data-arg="${f.tc[0]}">${L('這種圖用什麼工具畫', 'Which tools draw this')}</button>` : ''}<button data-act="prompt">${L('複製 AI 繪圖提示詞', 'Copy AI prompt')}</button></div>
 <h3>${L('接著看', 'Keep looking')}</h3><div class="seg kin" role="group">${[['look', '長得像', 'Looks alike'], ['topic', '同主題', 'Same topic'], ['pal', '同配色', 'Same colours'], ['paper', '同一篇', 'Same paper']].filter(x => x[0] !== 'paper' || sib.length > 1).map(x => `<button data-kin="${x[0]}" aria-pressed="${kin === x[0]}">${L(x[1], x[2])}</button>`).join('')}</div><div class="sibs" id="kin"></div>
 <h3>${L('配色', 'Palette')}</h3>${sw(f.pal, true)}<p class="mut" style="margin-top:8px">${f.cb ? L('紅綠色盲下主色仍可分', 'Main colours stay distinct with red-green colour blindness') : L('紅綠色盲下有些主色相近，建議加線型或形狀', 'Some main colours look alike with red-green colour blindness; add line types or shapes')}${L('；', '; ')}${f.gr ? L('黑白列印也可分。', 'also distinct in greyscale.') : L('黑白列印不易區分。', 'hard to tell apart in greyscale.')}</p>
 <div class="acts">${Object.keys(code).map(c => `<button data-code="${c}">${c}</button>`).join('')}<button data-room="colour" data-arg="${f.pal.map(c => c.slice(1)).join('-')}">${L('用這組顏色找圖', 'Find figures in these colours')}</button></div>
@@ -256,9 +258,10 @@ function route() {
   if (m) { $('#lb').open && $('#lb').close(); return enter(m[1], m[2] || ''); }
   if (h.startsWith('fig-') && byId.has(h.slice(4))) return open(h.slice(4), false);
   if (h.startsWith('board-')) return go('board', h.slice(6));
-  leave();
+  const was = now, filter = h.startsWith('set-') || h.includes('='); leave(filter);
   if (h.startsWith('set-')) { const ids = h.slice(4).split('-').filter(i => byId.has(i)); if (ids.length) { Object.assign(S, fresh); board = new Set(ids); board.ids = ids.join('-'); draw(); } }
   else if (h.includes('=')) { const p = new URLSearchParams(h); Object.assign(S, fresh); board = near = null; for (const [k, v] of p) if (k === 'sort' && SORT[v]) S.sort = v; else if (k in fresh) S[k] = k === 'y' ? +v : v === 'true' ? true : v; if (!TX.types[S.ty]) S.ty = null; $('#q').value = S.q; $('#sort').value = S.sort; draw(); }
+  if (was && filter) results();
 }
 if (store.get('cm')) document.documentElement.style.setProperty('--cm', store.get('cm')); const h0 = location.hash; fold(innerWidth > 900); statics(); draw(); if (h0) history.replaceState(null, '', h0); seen.observe($('#sentinel')); route(); addEventListener('hashchange', route); setTimeout(loadAll, 1200);
 }

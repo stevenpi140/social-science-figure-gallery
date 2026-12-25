@@ -13,10 +13,10 @@ const T = () => [
     ['check', L('草圖健檢與以圖找圖', 'Check a draft, search by image'), L('放一張圖或手繪草圖：檢查字級、色盲、灰階，找長得像的已發表圖，也能從截圖反查出處。', 'Drop a figure or draw a sketch: check type size, colour-blind and greyscale safety, find look-alikes or trace a screenshot.')],
     ['compare', L('比較桌', 'Comparison table'), L('把幾張圖並排，換成色盲、影印、投影、期刊版面的樣子看，或做五秒測試。', 'Put figures side by side and view them colour-blind, photocopied, projected or on a journal page, or run a five-second test.')],
     ['colour', L('配色', 'Colours'), L('用顏色找圖、檢查一組顏色能不能分辨、套到圖上預覽，也有各國政黨色。', 'Search by colour, test whether a palette can be told apart, preview it on a figure; party colours included.')],
-    ['caption', L('圖說', 'Captions'), L('填空產生中英文圖說，檢查缺了什麼，並看寫得完整的真實圖說。', 'Fill in the blanks for a caption, check what is missing, and see complete real ones.')]]],
+    ['caption', L('圖說', 'Captions'), L('填空產生中英文圖說和替代文字，檢查缺了什麼，並看寫得完整的真實圖說。', 'Fill in the blanks for a caption and alt text, check what is missing, and see complete real ones.')]]],
   [L('準備投稿或討論', 'Submitting or discussing'), [
     ['journal', L('期刊畫風', 'Journal profile'), L('看一本期刊常用的圖型、字級、灰階比例和畫法，也能兩本對照。', 'Chart types, type size, greyscale share and techniques of a journal, or two compared.')],
-    ['board', L('圖板', 'Board'), L('收藏的圖加筆記、排順序，用連結分享給共同作者，匯出 Markdown、BibTeX、RIS。', 'Annotate and order saved figures, share them by link, export to Markdown, BibTeX or RIS.')]]],
+    ['board', L('圖板', 'Board'), L('收藏的圖加筆記、排順序，用連結請共同作者投票，匯出 PowerPoint、Markdown、BibTeX。', 'Annotate and order saved figures, let co-authors vote by link, export to PowerPoint, Markdown or BibTeX.')]]],
 ];
 const agent = () => `${L('請讀', 'Read')} ${new URL('llms.txt', location.href.split('#')[0])}${L('，從這個社會科學圖庫幫我找 5 張適合參考的圖。我的圖要呈現的是：＿＿＿。每張列出 DOI、圖號、為什麼適合，以及可用的色碼。', ' and find five figures in this social science gallery that I can use as references. My figure needs to show: ___. For each, give the DOI, figure number, why it fits, and its colours.')}`;
 G.rooms.tools = { title: ['所有工具', 'All tools'], lede: ['都在瀏覽器裡執行，你貼上的資料和圖不會上傳。按 Ctrl+K 可以隨時叫出工具或跳到某種圖。', 'Everything runs in your browser; data and images you add are not uploaded. Press Ctrl+K anywhere to jump to a tool or chart type.'],
